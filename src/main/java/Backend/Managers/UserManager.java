@@ -2,65 +2,110 @@ package Backend.Managers;
 
 import Backend.Entity.User;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class UserManager {
-    final private static int DEFAULT_SIZE = 100;
-    private static User[] users = new User[DEFAULT_SIZE];
+    private final List<User> users = new ArrayList<>();
 
     // Methods
-    public void addUser(User newUser) {
-        for (User user: users) {
-            if (user != null) {
-                user = newUser;
-                break;
-            }
+
+    // Adds a user whose ID, email, and username are not already taken
+    public boolean addUser(User newUser) {
+        if (newUser == null || isBlank(newUser.getEmail()) || isBlank(newUser.getUsername())
+                || isBlank(newUser.getPassword())) {
+            System.out.println("User information is incomplete");
+            return false;
         }
-        System.out.println("User array is full");
+        if (findUserById(newUser.getUserId()) != null) {
+            System.out.println("User ID is already in use");
+            return false;
+        }
+        if (findUserByEmail(newUser.getEmail()) != null) {
+            System.out.println("Email is already in use");
+            return false;
+        }
+        if (findUserByUsername(newUser.getUsername()) != null) {
+            System.out.println("Username is already in use");
+            return false;
+        }
+        users.add(newUser);
+        return true;
     }
 
-    public void removeUserByEmail(String email) {
-        for (User user: users) {
-            if (user != null) {
-                if (email.equals(user.getEmail())) {
-                    user = null;
-                    break;
-                }
-            }
-            System.out.println("User not found");
-        }
+    public boolean removeUserByEmail(String email) {
+        return removeUser(findUserByEmail(email));
     }
 
-    public void removeUserByUsername(String username) {
-        for (User user: users) {
-            if (user != null) {
-                if (username.equals(user.getUsername())) {
-                    user = null;
-                    break;
-                }
+    public boolean removeUserByUsername(String username) {
+        return removeUser(findUserByUsername(username));
+    }
+
+    public User findUserById(int userId) {
+        for (User user : users) {
+            if (user.getUserId() == userId) {
+                return user;
             }
-            System.out.println("User not found");
         }
+        return null;
+    }
+
+    public User findUserByEmail(String email) {
+        if (email == null) {
+            return null;
+        }
+        for (User user : users) {
+            if (user.getEmail().equalsIgnoreCase(email.trim())) {
+                return user;
+            }
+        }
+        return null;
+    }
+
+    public User findUserByUsername(String username) {
+        if (username == null) {
+            return null;
+        }
+        for (User user : users) {
+            if (user.getUsername().equalsIgnoreCase(username.trim())) {
+                return user;
+            }
+        }
+        return null;
+    }
+
+    // Returns the matching user, or null if the username or password is wrong
+    public User login(String username, String password) {
+        User user = findUserByUsername(username);
+        if (user == null || password == null || !user.checkPassword(password, user.getPassword())) {
+            return null;
+        }
+        return user;
+    }
+
+    // Returns a read-only copy of the user list
+    public List<User> getUsers() {
+        return List.copyOf(users);
     }
 
     public void getAllUsers() {
-        for (User user: users) {
-            if (user != null) {
-                System.out.println("------------------------");
-                System.out.println(user);
-                System.out.println("------------------------");
-            }
+        for (User user : users) {
+            System.out.println("------------------------");
+            System.out.println(user);
+            System.out.println("------------------------");
         }
     }
 
+    private boolean removeUser(User user) {
+        if (user == null) {
+            System.out.println("User not found");
+            return false;
+        }
+        users.remove(user);
+        return true;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
 }
