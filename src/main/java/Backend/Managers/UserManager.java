@@ -7,8 +7,12 @@ import java.util.List;
 
 public class UserManager {
     private final List<User> users = new ArrayList<>();
+    private int nextUserId = 1;
 
-    // Methods
+    // Returns the next available auto-incremented User ID
+    public int getNextUserId() {
+        return nextUserId;
+    }
 
     // Adds a user whose ID, email, and username are not already taken
     public boolean addUser(User newUser) {
@@ -30,6 +34,9 @@ public class UserManager {
             return false;
         }
         users.add(newUser);
+        if (newUser.getUserId() >= nextUserId) {
+            nextUserId = newUser.getUserId() + 1;
+        }
         return true;
     }
 

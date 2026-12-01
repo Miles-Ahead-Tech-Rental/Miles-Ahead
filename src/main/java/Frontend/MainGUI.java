@@ -32,6 +32,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -113,16 +114,16 @@ public class MainGUI extends JFrame {
         addItemToCatalog(sampleAudio);
 
         Customer demoCustomer = new Customer(
-                101, "Juan", "Rosas", "juan@example.com", "jrosas", "pass123",
+                userManager.getNextUserId(), "Juan", "Rosas", "juan@example.com", "jrosas", "pass123",
                 "1200 Main St, Carrollton, TX"
         );
+        userManager.addUser(demoCustomer);
+
         Staff demoStaff = new Staff(
-                201, "Alex", "Morgan", "alex@milesahead.com", "amorgan", "staff123",
+                userManager.getNextUserId(), "Alex", "Morgan", "alex@milesahead.com", "amorgan", "staff123",
                 "701 S Nedderman Dr, Arlington, TX"
         );
         demoStaff.setEmployeeId("EMP-01");
-
-        userManager.addUser(demoCustomer);
         userManager.addUser(demoStaff);
     }
 
@@ -219,9 +220,8 @@ public class MainGUI extends JFrame {
             appendLog("Logged out.");
         });
 
-        JPanel regPanel = new JPanel(new GridLayout(9, 2, 6, 6));
+        JPanel regPanel = new JPanel(new GridLayout(8, 2, 6, 6));
         regPanel.setBorder(BorderFactory.createTitledBorder("Register User"));
-        JTextField idField = new JTextField();
         JTextField firstField = new JTextField();
         JTextField lastField = new JTextField();
         JTextField emailField = new JTextField();
@@ -231,8 +231,6 @@ public class MainGUI extends JFrame {
         JComboBox<String> roleBox = new JComboBox<>(new String[]{"CUSTOMER", "STAFF"});
         JButton registerBtn = new JButton("Add User");
 
-        regPanel.add(new JLabel("User ID (int):"));
-        regPanel.add(idField);
         regPanel.add(new JLabel("First Name:"));
         regPanel.add(firstField);
         regPanel.add(new JLabel("Last Name:"));
@@ -251,32 +249,28 @@ public class MainGUI extends JFrame {
         regPanel.add(registerBtn);
 
         registerBtn.addActionListener(e -> {
-            try {
-                int userId = Integer.parseInt(idField.getText().trim());
-                String first = firstField.getText().trim();
-                String last = lastField.getText().trim();
-                String email = emailField.getText().trim();
-                String uname = regUserField.getText().trim();
-                String pwd = new String(regPassField.getPassword());
-                String extra = addrOrEmpField.getText().trim();
-                String role = (String) roleBox.getSelectedItem();
+            int assignedId = userManager.getNextUserId();
+            String first = firstField.getText().trim();
+            String last = lastField.getText().trim();
+            String email = emailField.getText().trim();
+            String uname = regUserField.getText().trim();
+            String pwd = new String(regPassField.getPassword());
+            String extra = addrOrEmpField.getText().trim();
+            String role = (String) roleBox.getSelectedItem();
 
-                User newUser;
-                if ("STAFF".equals(role)) {
-                    Staff staff = new Staff(userId, first, last, email, uname, pwd, extra);
-                    staff.setEmployeeId(extra.isEmpty() ? "EMP-" + userId : extra);
-                    newUser = staff;
-                } else {
-                    newUser = new Customer(userId, first, last, email, uname, pwd, extra);
-                }
+            User newUser;
+            if ("STAFF".equals(role)) {
+                Staff staff = new Staff(assignedId, first, last, email, uname, pwd, extra);
+                staff.setEmployeeId(extra.isEmpty() ? "EMP-" + assignedId : extra);
+                newUser = staff;
+            } else {
+                newUser = new Customer(assignedId, first, last, email, uname, pwd, extra);
+            }
 
-                if (userManager.addUser(newUser)) {
-                    appendLog("Added " + role + " user: " + uname + " (ID " + userId + ")");
-                } else {
-                    showError("Could not add user. Check for duplicate ID, email, or username, or missing fields.");
-                }
-            } catch (NumberFormatException ex) {
-                showError("User ID must be a valid integer.");
+            if (userManager.addUser(newUser)) {
+                appendLog("Added " + role + " user: " + uname + " (Auto ID " + assignedId + ")");
+            } else {
+                showError("Could not add user. Check for duplicate email or username, or missing fields.");
             }
         });
 
@@ -289,7 +283,7 @@ public class MainGUI extends JFrame {
         JPanel panel = new JPanel(new BorderLayout(8, 8));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JPanel addForm = new JPanel(new GridLayout(6, 4, 6, 6));
+        JPanel addForm = new JPanel(new GridLayout(5, 4, 8, 8));
         addForm.setBorder(BorderFactory.createTitledBorder("Add Equipment Item"));
 
         JTextField itemIdField = new JTextField("ITM-007");
@@ -303,23 +297,29 @@ public class MainGUI extends JFrame {
         JCheckBox availBox = new JCheckBox("Available", true);
         JButton addItemBtn = new JButton("Add Item");
 
-        addForm.add(new JLabel("Item ID:"));
+        addForm.add(new JLabel("Item ID:", SwingConstants.RIGHT));
         addForm.add(itemIdField);
-        addForm.add(new JLabel("Name:"));
+        addForm.add(new JLabel("Name:", SwingConstants.RIGHT));
         addForm.add(nameField);
-        addForm.add(new JLabel("Brand:"));
+
+        addForm.add(new JLabel("Brand:", SwingConstants.RIGHT));
         addForm.add(brandField);
-        addForm.add(new JLabel("Description:"));
+        addForm.add(new JLabel("Description:", SwingConstants.RIGHT));
         addForm.add(descField);
-        addForm.add(new JLabel("Daily Rate ($):"));
+
+        addForm.add(new JLabel("Daily Rate ($):", SwingConstants.RIGHT));
         addForm.add(rateField);
-        addForm.add(new JLabel("Category:"));
+        addForm.add(new JLabel("Category:", SwingConstants.RIGHT));
         addForm.add(catBox);
-        addForm.add(new JLabel("Condition:"));
+
+        addForm.add(new JLabel("Condition:", SwingConstants.RIGHT));
         addForm.add(condBox);
-        addForm.add(new JLabel("Status:"));
+        addForm.add(new JLabel("Status:", SwingConstants.RIGHT));
         addForm.add(statusBox);
+
+        addForm.add(new JLabel("Availability:", SwingConstants.RIGHT));
         addForm.add(availBox);
+        addForm.add(new JLabel(""));
         addForm.add(addItemBtn);
 
         addItemBtn.addActionListener(e -> {
@@ -391,7 +391,7 @@ public class MainGUI extends JFrame {
         JPanel panel = new JPanel(new GridLayout(3, 4, 8, 8));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JTextField custIdField = new JTextField("101");
+        JTextField custIdField = new JTextField("1");
         JTextField itemIdField = new JTextField("ITM-001");
         JTextField startField = new JTextField(LocalDate.now().toString());
         JTextField endField = new JTextField(LocalDate.now().plusDays(2).toString());
