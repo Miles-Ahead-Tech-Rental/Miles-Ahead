@@ -137,6 +137,11 @@ public class RentalManager {
         return null;
     }
 
+    // Every rental, both active and returned
+    public List<Rental> getAllRentals() {
+        return List.copyOf(rentals);
+    }
+
     public List<Rental> getActiveRentals() {
         List<Rental> activeRentals = new ArrayList<>();
         for (Rental rental : rentals) {

@@ -172,8 +172,8 @@ public class MainGUI extends JFrame {
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Users & Login", buildUsersTab());
         tabs.addTab("Inventory & Catalog", buildInventoryTab());
-        tabs.addTab("Reservations", buildReservationsTab());
-        tabs.addTab("Rentals & Returns", buildRentalsTab());
+        tabs.addTab("Reservations", new ReservationsPanel(userManager, reservationManager, () -> catalogItems, this::appendLog));
+        tabs.addTab("Rentals & Returns", new RentalsPanel(reservationManager, rentalManager, this::appendLog));
         add(tabs, BorderLayout.CENTER);
 
         outputArea.setEditable(false);
